@@ -1,0 +1,206 @@
+:root {
+  --bg: #05060a;
+  --panel: rgba(9, 11, 17, 0.82);
+  --border: rgba(0, 240, 255, 0.28);
+  --cyan: #00f0ff;
+  --yellow: #fcee0a;
+  --crimson: #ff2a5f;
+  --amber: #ff9b35;
+  --nitro: #9b5cff;
+  --text: #eef2f8;
+  --muted: #939db0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#webgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.splash {
+  position: fixed; inset: 0; z-index: 100;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 16, 40, 0.88), rgba(4, 5, 9, 0.96) 72%);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.5s ease;
+}
+.splash.hidden { opacity: 0; pointer-events: none; }
+
+.splash-card {
+  text-align: center; max-width: 620px; padding: 36px 34px;
+  background: rgba(9, 11, 17, 0.92);
+  border: 1px solid rgba(252, 238, 10, 0.38);
+  box-shadow: 0 0 60px rgba(252, 238, 10, 0.12);
+  border-radius: 12px;
+}
+
+.kicker { font-family: "Consolas", monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--yellow); margin-bottom: 10px; }
+.splash-card h1 { font-size: 32px; letter-spacing: 0.12em; margin-bottom: 10px; }
+.splash-card .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.65; }
+
+.key-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px;
+  text-align: left; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 16px; border-radius: 8px; margin-bottom: 24px;
+  font-size: 12px; color: #c7d0e0;
+}
+.key-grid b { color: var(--cyan); font-family: "Consolas", monospace; margin-right: 6px; }
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--yellow), #ffbb00);
+  color: #090a0d; border: none; padding: 11px 30px; border-radius: 6px;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer;
+  transition: transform 0.18s, filter 0.18s;
+}
+.btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+/* District Entry Cinema Banner */
+.district-banner {
+  position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-14px);
+  z-index: 42; text-align: center; pointer-events: none;
+  background: rgba(8, 10, 16, 0.86); border-top: 2px solid var(--yellow);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 10px 30px; opacity: 0; transition: opacity 0.4s, transform 0.4s;
+}
+.district-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.district-kicker { font-family: "Consolas", monospace; font-size: 10px; letter-spacing: 0.28em; color: var(--yellow); }
+.district-title { font-size: 18px; font-weight: 600; letter-spacing: 0.12em; margin-top: 3px; }
+
+/* Drift Combo HUD */
+.drift-hud {
+  position: fixed; top: 144px; left: 50%; transform: translateX(-50%) scale(0.92);
+  z-index: 40; text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s;
+}
+.drift-hud.active { opacity: 1; transform: translateX(-50%) scale(1); }
+.drift-label { font-family: "Consolas", monospace; font-size: 11px; letter-spacing: 0.25em; color: var(--yellow); }
+.drift-score {
+  font-family: "Consolas", monospace; font-size: 36px; font-weight: 700;
+  color: var(--crimson); text-shadow: 0 0 22px rgba(255, 42, 95, 0.85); line-height: 1.05;
+}
+.drift-mult { font-family: "Consolas", monospace; font-size: 14px; color: var(--cyan); font-weight: 700; }
+
+/* Radio Toast */
+.radio-banner {
+  position: fixed; bottom: 132px; left: 24px; transform: translateY(10px);
+  z-index: 45; background: rgba(10, 12, 18, 0.92);
+  border: 1px solid var(--crimson); border-left: 4px solid var(--yellow);
+  padding: 8px 18px; border-radius: 8px;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+}
+.radio-banner.show { opacity: 1; transform: translateY(0); }
+.radio-freq { font-family: "Consolas", monospace; font-size: 11px; color: var(--yellow); letter-spacing: 0.16em; }
+.radio-name { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; margin-top: 2px; }
+
+.speed-lines {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 15; mix-blend-mode: screen;
+}
+
+.hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; transition: opacity 0.3s; }
+.hud.hidden { opacity: 0; }
+
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 14px 22px;
+  background: linear-gradient(to bottom, rgba(5, 7, 12, 0.8), transparent);
+}
+
+.brand-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge {
+  font-family: "Consolas", monospace; font-size: 12px; padding: 4px 10px;
+  background: rgba(10, 12, 18, 0.82); border: 1px solid var(--yellow);
+  color: var(--yellow); letter-spacing: 0.1em; border-radius: 5px;
+}
+.weather-pill, .score-pill {
+  font-size: 12px; padding: 4px 10px;
+  background: rgba(10, 12, 18, 0.74); border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px; color: var(--text);
+}
+.score-pill { border-color: rgba(255, 42, 95, 0.45); color: #ff8aa8; font-family: "Consolas", monospace; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+.hud-btn {
+  background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 12px;
+  cursor: pointer; backdrop-filter: blur(8px); transition: border-color 0.2s, color 0.2s;
+}
+.hud-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+.hud-btn.accent-nc { border-color: rgba(255, 42, 95, 0.55); }
+.hud-btn.accent-hz { border-color: rgba(0, 240, 255, 0.55); }
+.hud-btn.accent-2049 { border-color: rgba(255, 155, 53, 0.55); }
+
+.hud-bottom {
+  position: absolute; bottom: 20px; left: 22px; right: 22px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+
+.left-cluster { display: flex; align-items: flex-end; gap: 12px; }
+.minimap {
+  background: rgba(8, 10, 16, 0.84);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+}
+
+.eq-box {
+  background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 8px 12px; border-radius: 8px; backdrop-filter: blur(8px);
+}
+.eq-label { font-family: "Consolas", monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.14em; margin-bottom: 6px; }
+.eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 28px; }
+.eq-bars span {
+  width: 5px; height: 20%; background: linear-gradient(to top, var(--cyan), var(--crimson));
+  border-radius: 2px; transition: height 0.05s linear;
+}
+
+.telemetry {
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 12px 18px; border-radius: 10px; backdrop-filter: blur(10px); min-width: 196px;
+}
+.telemetry-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.gear-box {
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  background: rgba(252, 238, 10, 0.14); border: 1.5px solid var(--yellow);
+  color: var(--yellow); font-family: "Consolas", monospace; font-size: 22px; font-weight: 700; border-radius: 6px;
+}
+.speed-val {
+  font-family: "Consolas", monospace; font-size: 38px; font-weight: 700; line-height: 1;
+  color: var(--cyan); text-shadow: 0 0 18px rgba(0, 240, 255, 0.45); text-align: right;
+}
+.speed-unit { font-family: "Consolas", monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.18em; text-align: right; margin-top: 2px; }
+.rpm-track { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.rpm-fill { height: 100%; width: 12%; background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--crimson)); }
+
+.nitro-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.nitro-label { font-family: "Consolas", monospace; font-size: 10px; color: #c49dff; letter-spacing: 0.08em; }
+.nitro-track { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; }
+.nitro-fill { height: 100%; width: 50%; background: linear-gradient(90deg, #00f0ff, var(--nitro), #ff2a5f); box-shadow: 0 0 10px var(--nitro); }
+
+.photo-hint {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: rgba(8, 10, 15, 0.82); border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 8px 18px; border-radius: 999px; font-size: 12px; color: var(--muted); z-index: 40;
+}
+
+.modal {
+  position: fixed; inset: 0; z-index: 120; background: rgba(4, 6, 10, 0.85);
+  backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal.open { display: flex; }
+.modal-card {
+  max-width: 680px; width: 100%; background: #0d1018; border: 1px solid var(--border);
+  border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 14px;
+}
+.modal-card h2 { font-size: 18px; }
+.modal-card li { font-size: 13px; color: #c4ccdc; line-height: 1.8; }
+.modal-card ul { padding-left: 18px; }
+.modal-card code {
+  font-family: "Consolas", monospace; color: var(--yellow);
+  background: rgba(252, 238, 10, 0.1); padding: 2px 6px; border-radius: 4px;
+}

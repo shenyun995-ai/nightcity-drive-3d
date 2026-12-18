@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHT CITY × HORIZON × 2049｜三城无缝 3D 驾驶大世界 V4</title>
+</head>
+<body>
+  <canvas id="webgl"></canvas>
+  <canvas id="speedLines" class="speed-lines"></canvas>
+
+  <!-- Start Splash -->
+  <div id="startSplash" class="splash">
+    <div class="splash-card">
+      <div class="kicker">P03_NIGHTCITY_DRIVE_3D // V4 THREE-DISTRICT WORLD</div>
+      <h1>三城无缝 3D 驾驶大世界 V4</h1>
+      <p class="sub">
+        北区「涩谷×夜之城」 ⇄ 跨海发光大桥 ⇄ 东区「地平线阳光海湾」 ⇄ 混凝土隧道 ⇄ 西区「2049 废土巨构」
+      </p>
+      <div class="key-grid">
+        <span><b>W / S</b> 线性油门 / 刹车与倒挡</span>
+        <span><b>A / D</b> 速度敏感转向</span>
+        <span><b>SPACE</b> 甩尾漂移（集氮气+胎痕+火花）</span>
+        <span><b>SHIFT</b> 蓝紫双尾焰氮气 (320 KM/H)</span>
+        <span><b>1 / 2 / 3</b> 一键瞬移三大城市</span>
+        <span><b>F9</b> 切换车载电台（防误触）</span>
+        <span><b>T</b> 快进 24h 昼夜（天气全自动演化）</span>
+        <span><b>F1 / P</b> 切换视角（防误触）/ 4K 摄影模式</span>
+        <span><b>F2~F6</b> 5 个固定截图对比机位</span>
+      </div>
+      <button id="startBtn" class="btn-primary">点火驶入三城世界</button>
+    </div>
+  </div>
+
+  <!-- District Entry Cinema Banner -->
+  <div id="districtBanner" class="district-banner">
+    <div class="district-kicker">ENTERING DISTRICT</div>
+    <div class="district-title" id="districtTitle">NEO-SHIBUYA // 夜之城霓虹核心</div>
+  </div>
+
+  <!-- Drift Combo Banner -->
+  <div id="driftHud" class="drift-hud">
+    <div class="drift-label">DRIFT COMBO</div>
+    <div class="drift-score" id="driftScoreVal">+0</div>
+    <div class="drift-mult" id="driftMultVal">× 1.0</div>
+  </div>
+
+  <!-- Radio Toast -->
+  <div id="radioBanner" class="radio-banner">
+    <div class="radio-freq" id="radioFreq">98.7 FM</div>
+    <div class="radio-name" id="radioName">CUSTOM RADIO // TRACK 01</div>
+  </div>
+
+  <!-- Main HUD -->
+  <div id="hud" class="hud">
+    <header class="hud-top">
+      <div class="brand-box">
+        <span class="badge" id="clockBadge">20:30 // 午夜</span>
+        <span class="weather-pill" id="weatherStatus">自动天气：暴雨霓虹</span>
+        <span class="score-pill" id="totalScorePill">总漂移分：0</span>
+        <span class="score-pill" id="gatePill">探索门：0 / 6</span>
+      </div>
+      <div class="toolbar">
+        <button id="tp1Btn" class="hud-btn accent-nc">1 夜之城</button>
+        <button id="tp2Btn" class="hud-btn accent-hz">2 地平线海湾</button>
+        <button id="tp3Btn" class="hud-btn accent-2049">3 2049巨构</button>
+        <button id="timeBtn" class="hud-btn">快进时间 (T)</button>
+        <button id="radioBtn" class="hud-btn">电台 (F9)</button>
+        <button id="paintBtn" class="hud-btn">车漆 (V)</button>
+        <button id="photoBtn" class="hud-btn">摄影 (P)</button>
+        <button id="guideBtn" class="hud-btn">素材表</button>
+        <button id="cameraBtn" class="hud-btn">视角 (F1)</button>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="left-cluster">
+        <canvas id="minimap" width="210" height="92" class="minimap"></canvas>
+        <div class="eq-box">
+          <div class="eq-label">FLOW MUSIC</div>
+          <div id="eqBars" class="eq-bars">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="telemetry-row">
+          <div class="gear-box" id="gearVal">1</div>
+          <div>
+            <div class="speed-val" id="speedVal">000</div>
+            <div class="speed-unit">KM/H</div>
+          </div>
+        </div>
+        <div class="rpm-track"><div class="rpm-fill" id="rpmFill"></div></div>
+        <div class="nitro-row">
+          <span class="nitro-label">NITRO (SHIFT)</span>
+          <div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="photoHint" class="photo-hint" style="display:none;">
+    摄影模式已开启 · 拖动鼠标环绕构图 · 按 <b>P</b> 退出
+  </div>
+  <div id="goldenShotHint" class="photo-hint" style="display:none;">
+    固定对比机位 · 按 WASD 或 F1 返回驾驶
+  </div>
+
+  <!-- 3A Asset Guide Modal -->
+  <div id="guideModal" class="modal">
+    <div class="modal-card">
+      <div class="kicker">THREE-DISTRICT ASSET PIPELINE // 14 块分区巨幕即插即用</div>
+      <h2>三城巨幕与 3A 素材存放位置（位于 02_web_3d\public\assets\）</h2>
+      <ul>
+        <li><b>北区夜之城</b>：<code>billboards\billboard_01~06.jpg</code>（边缘行者动漫 + 暗黑奢华 + 港风霓虹）+ <code>videos\screen_01~03.mp4</code></li>
+        <li><b>东区地平线海湾</b>：<code>billboards\billboard_07~10.jpg</code>（极简概念超跑 + 工业奢侈品大片）</li>
+        <li><b>西区 2049 巨构</b>：<code>billboards\billboard_11~14.jpg</code>（暗黑哥特 + 超现实艺术油画）</li>
+        <li><b>全局升级</b>：<code>models\car.glb</code>（已装兰博基尼 SV）、<code>env\night_city.hdr</code>（Poly Haven 夜景反射）、<code>music\track_01.mp3</code></li>
+      </ul>
+      <button id="closeGuideBtn" class="btn-primary">明白了</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
